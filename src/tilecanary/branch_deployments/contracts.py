@@ -22,6 +22,22 @@ from bisect import bisect_left
 import unicodedata
 
 
+SENSE_SCOPES = frozenset({'branch','finish','mode'})
+
+
+def sense_scope(value):
+    if value is None:
+        return ()
+    if type(value) is not dict:
+        raise Problem('ALIAS_SCOPE_OBJECT_REQUIRED','when')
+    if not value:
+        raise Problem('EMPTY_ALIAS_SCOPE','when')
+    unknown = sorted(set(value)-SENSE_SCOPES)
+    if unknown:
+        raise Problem('UNKNOWN_ALIAS_SCOPE',unknown[0])
+    return tuple((name,text(value[name],'when',64)) for name in sorted(value))
+
+
 def alias_entries(data):
     registry = {}
     dictionary = []
@@ -36,7 +52,8 @@ def alias_entries(data):
         if opening>=expiry:
             raise Problem('EMPTY_ALIAS_WINDOW','aliases')
         priority = integer(value.get('priority',0),'priority',0,100)
-        signature = (unicodedata.normalize('NFKC',original).casefold(),locale,priority)
+        scope = sense_scope(value.get('when'))
+        signature = (unicodedata.normalize('NFKC',original).casefold(),locale,priority,scope)
         collisions = registry.setdefault(signature,[])
         offset = bisect_left(collisions,(opening,expiry))
         previous = collisions[offset-1] if offset>0 else None
@@ -44,5 +61,8 @@ def alias_entries(data):
         if (previous and previous[1]>opening) or (next_match and next_match[0]<expiry):
             raise Problem('OVERLAPPING_ALIASES','aliases')
         collisions.insert(offset,(opening,expiry))
-        dictionary.append({'term':original,'target':effective,'locale':locale,'from':opening,'until':expiry,'priority':priority})
+        entry = {'term':original,'target':effective,'locale':locale,'from':opening,'until':expiry,'priority':priority}
+        if scope:
+            entry['when'] = dict(scope)
+        dictionary.append(entry)
     return tuple(dictionary)

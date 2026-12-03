@@ -23,6 +23,6 @@ def prepare(frame, edition, previous=None):
     if not raw:
         raise Problem('EMPTY_SEARCH', 'query')
     untagged, facts = extract_focus(raw, frame.facts)
-    changed, evidence = expand(untagged, edition.aliases, locale, frame.at)
+    changed, evidence = expand(untagged, edition.aliases, locale, frame.at, facts)
     positive, excluded = signed_terms(changed)
     return SearchTerms(edition.number, edition.stamp, raw, changed, positive, excluded, evidence, carried, facts)

@@ -42,7 +42,7 @@
 
 发布响应的 `impact` 下用 `showroom_release_plan` 展示本版业务目录。运行状态的 `traffic.branch_release` 汇总近期查询中实际出具的结果和拒绝原因。
 
-来源行具有 `key`、`revision`、`label`、`body`、`market`、`group`、`opens`、`closes`、`audience`、`tags` 和领域专用的 `fields`。词典条目包括 `term`、`target`、`locale`、`from`、`until` 与 `priority`。增量撤单只提交 `key`、`revision` 和 `withdraw: true`。时间窗口采用左闭右开。
+来源行具有 `key`、`revision`、`label`、`body`、`market`、`group`、`opens`、`closes`、`audience`、`tags` 和领域专用的 `fields`。词典条目包括 `term`、`target`、`locale`、`from`、`until` 与 `priority`，可选 `when` 把条目限定为场景词义：`when` 的键限于 `branch`、`finish`、`mode`，各项值与查询事实（含 `饰面=` 内联限定）逐一一致时该词义才参与扩词；同一 `term` 可并存多个场景词义和通用词义。每次查询最多由词典扩词引入 8 个词元，超出时按场景命中优先、条目优先级次之截断，未展开的叫法与查询中明确输入的代号原样保留。词典随发布版号生效，旧版词义不再参与新查询。增量撤单只提交 `key`、`revision` 和 `withdraw: true`。时间窗口采用左闭右开。
 
 ## 检索与响应
 

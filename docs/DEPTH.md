@@ -8,7 +8,7 @@
 |---|---|---|---|---|
 | M1 | 来源登记 | 按来源编号和修订号记录提交，隔离格式异常及同版冲突。 | `src/tilecanary/swatch_inventory/service.py`、`src/tilecanary/swatch_inventory/manifest.py` | `tests/test_intake.py` |
 | M2 | 在线发布 | 事务提交当前索引、词典与授权指纹。撤回与收紧授权跨回滚保留。 | `src/tilecanary/branch_deployments/service.py`、`src/tilecanary/branch_deployments/reconcile.py` | `tests/test_edition.py` |
-| M3 | 查询理解 | 按生效窗口解读词典，以原文字符区间提供改写证据。 | `src/tilecanary/swatch_vocabulary/service.py`、`src/tilecanary/swatch_vocabulary/rewrite.py` | `tests/test_query.py` |
+| M3 | 查询理解 | 按生效窗口与门店、饰面、柜台场景解读词典，以原文字符区间提供改写证据，扩词超出预算时截断。 | `src/tilecanary/swatch_vocabulary/service.py`、`src/tilecanary/swatch_vocabulary/rewrite.py` | `tests/test_query.py`、`tests/test_senses.py` |
 | M4 | 多路检索 | 先检验可见范围，再融合文本倒排与第二条检索路径。 | `src/tilecanary/display_recall/service.py`、`src/tilecanary/display_recall/postings.py` | `tests/test_recall.py` |
 | M5 | 业务裁决 | 把候选裁决为可接受或排除，记录业务依据和必要的数值。 | `src/tilecanary/quality_canary/service.py`、`src/tilecanary/quality_canary/canary_rules.py` | `tests/test_policy.py` |
 | M6 | 线上事件 | 把停用、授权、观测和预约事件绑定在对象修订与生效时刻上。 | `src/tilecanary/swatch_feedback/service.py`、`src/tilecanary/swatch_feedback/fold.py` | `tests/test_events.py` |
@@ -28,5 +28,8 @@
 | TRAP-50 | 两条召回路径分数级差过大 | 采用秩融合，缩放后排序一致 | `src/tilecanary/display_recall/postings.py` | `tests/test_recall.py::TestRecall::test_rank_fusion_is_invariant_under_channel_scaling` |
 | TRAP-53 | 同批次其余请求有不同长度 | 按请求独立构造和裁决候选 | `src/tilecanary/version_switch/service.py` | `tests/test_receipt.py::TestReceipt::test_mixed_batch_matches_single_request` |
 | TRAP-54 | 词典更新时旧检索条目被复用 | 联动更新各阶段版本与输入指纹 | `src/tilecanary/branch_deployments/service.py` | `tests/test_receipt.py::TestReceipt::test_revision_invalidates_every_stage_and_returns_from_new_process` |
+| TRAP-55 | 同一俗称在不同场景指向不同样板 | 词典按场景登记词义，查询事实选择生效词义 | `src/tilecanary/swatch_vocabulary/rewrite.py` | `tests/test_senses.py::TestSenses::test_same_colloquial_name_recalls_the_scene_swatch` |
+| TRAP-56 | 扩词超出候选预算 | 场景命中与优先级排序截断，明确输入的代号保留 | `src/tilecanary/swatch_vocabulary/rewrite.py` | `tests/test_senses.py::TestSenses::test_explicit_process_code_recalls_under_truncation` |
+| TRAP-57 | 词典更新后旧词义仍被召回 | 新查询只读取当前版号的词典词义 | `src/tilecanary/branch_deployments/service.py` | `tests/test_senses.py::TestSenses::test_retired_sense_loses_recall_after_dictionary_update` |
 
 变动的完整示例在 `sample_data/swatch-inventory.json`。依次执行登记、发布、正常查询、线上事件、退化查询、增量发布及回滚，由 `demo` 在独立台账重放。
